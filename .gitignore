@@ -374,3 +374,4 @@ __pycache__/
 
 # Negeer VS Code instellingen
 .vscode/
+config.json

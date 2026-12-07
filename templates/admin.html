@@ -5,129 +5,93 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carnaval Admin</title>
     <style>
-        body {
-            font-family: sans-serif;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f4f4f4;
-        }
-
-        h1, h2 {
-            text-align: center;
-            color: #333;
-        }
-
-        .vak {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .alarm-vak {
-            background: #ffe6e6;
-            border: 2px solid red;
-        }
-
-        input[type="text"] {
-            width: 70%;
-            padding: 10px;
-            font-size: 16px;
-            margin-right: 5px;
-        }
-
-        button {
-            padding: 10px 15px;
-            font-size: 16px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            color: white;
-            margin: 5px 0;
-        }
-
-        .btn-groen {
-            background: #28a745;
-        }
-
-        .btn-rood {
-            background: #dc3545;
-        }
-
-        .btn-blauw {
-            background: #007bff;
-        }
-
-        .btn-oranje {
-            background: #ffc107;
-            color: #000;
-        }
-
-        .btn-zwart {
-            background: #333;
-            width: 100%;
-        }
-
-        .btn-alarm {
-            width: 100%;
-            font-size: 1.2em;
-            font-weight: bold;
-            padding: 15px;
-            margin-top: 10px;
-            background: #d9534f;
-        }
-
-        ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        li {
-            background: #fff;
-            border-bottom: 1px solid #eee;
-            padding: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        body { font-family: sans-serif; max-width: 700px; margin: 0 auto; padding: 20px; background: #f4f4f4; }
+        h1, h2 { text-align: center; color: #333; }
+        h3 { margin: 6px 0; color: #555; }
+        .vak { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,.1); }
+        .alarm-vak { background: #ffe6e6; border: 2px solid red; }
+        input[type="text"] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; }
+        select { width: 100%; padding: 10px; font-size: 16px; }
+        label { display: block; margin: 12px 0 4px; font-weight: bold; color: #444; }
+        input[type="range"] { width: 100%; }
+        button { padding: 10px 15px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; color: white; margin: 5px 0; }
+        .btn-groen { background: #28a745; }
+        .btn-rood { background: #dc3545; }
+        .btn-oranje { background: #ffc107; color: #000; }
+        .btn-zwart { background: #333; }
+        .btn-alarm { width: 100%; font-size: 1.2em; font-weight: bold; padding: 15px; margin-top: 10px; background: #d9534f; }
+        .kant { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .voorbeeld { aspect-ratio: 16/9; background: #000; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+        .voorbeeld iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
+        .rij { display: flex; align-items: center; gap: 10px; }
+        .rij input[type="checkbox"] { width: 22px; height: 22px; }
+        .waarde { text-align: right; font-weight: normal; color: #777; }
+        #status { text-align: center; font-style: italic; min-height: 1.4em; }
+        small { color: #777; }
     </style>
 </head>
 <body>
 
-    <h1>🎭 Beheer vaan de Waeg</h1>
+    <h1>🔥 Beheer vaan de Waeg</h1>
 
     <div class="vak alarm-vak">
         <h2 style="color: red; margin-top: 0;">🍺 Dorsj Alarm</h2>
-        <div style="display: flex; gap: 10px;">
-            <input type="text" id="bierNaam" placeholder="Wiej mot bier haole?">
-        </div>
+        <input type="text" id="bierNaam" placeholder="Wiej mot bier haole?">
         <button class="btn-alarm" onclick="zetBierAan()">🚨 HAOL BIER!</button>
         <button class="btn-groen" onclick="zetBierUit()" style="width: 100%; margin-top: 10px;">✅ Trök nao normaal</button>
     </div>
 
     <div class="vak">
-        <h2>📍 Roet & Sjtoppe</h2>
-        <div style="display: flex;">
-            <input type="text" id="nieuweHalte" placeholder="Nuije sjtop...">
-            <button class="btn-groen" onclick="voegToe()">+</button>
+        <h2>🔥 Vuurschermen</h2>
+        <div class="kant">
+            <div>
+                <h3>Scherm links</h3>
+                <select id="links" onchange="kiesVuur()">
+                    {% for sleutel, naam in varianten.items() %}<option value="{{ sleutel }}">{{ naam }}</option>
+                    {% endfor %}
+                </select>
+                <div class="voorbeeld"><iframe id="voorLinks"></iframe></div>
+            </div>
+            <div>
+                <h3>Scherm rechts</h3>
+                <select id="rechts" onchange="kiesVuur()">
+                    {% for sleutel, naam in varianten.items() %}<option value="{{ sleutel }}">{{ naam }}</option>
+                    {% endfor %}
+                </select>
+                <div class="voorbeeld"><iframe id="voorRechts"></iframe></div>
+            </div>
         </div>
-        <ul id="lijst"></ul>
-    </div>
+        <button class="btn-zwart" style="width:100%; margin-top:12px;" onclick="gelijk()">Rechts gelijk aan links</button>
 
-    <div class="vak">
-        <h2>⏱️ Doorsjtoer-sjnelheid</h2>
-        <div style="display:flex; gap:10px; align-items:center;">
-            <input type="number" id="rotateSeconds" min="1" max="60" step="1" style="width: 45%;" placeholder="sekonde">
-            <button class="btn-groen" onclick="opslaonSjnelheid()">Opslaon</button>
-        </div>
-        <p id="sjnelheid-status" style="text-align:center; font-style:italic; font-size:.95em;"></p>
-    </div>
+        <label for="indeling">Indeling</label>
+        <select id="indeling" onchange="kiesVuur()">
+            <option value="auto">Automatisch (breed venster = twee schermen)</option>
+            <option value="twee">Twee schermen (links en rechts)</option>
+            <option value="een">Eén scherm (alleen links)</option>
+        </select>
 
+        <label class="rij" style="margin-top:16px;">
+            <input type="checkbox" id="gedraaid" onchange="kiesVuur()"> Beeld 180° gedraaid (schermen hangen op de kop)
+        </label>
+
+        <label for="helderheid">Helderheid <span id="helderheidTxt" class="waarde"></span></label>
+        <input type="range" id="helderheid" min="10" max="100" step="5" oninput="toonWaarden()" onchange="kiesVuur()">
+
+        <label for="max_fps">Max. beelden per seconde <span id="fpsTxt" class="waarde"></span></label>
+        <input type="range" id="max_fps" min="10" max="60" step="5" oninput="toonWaarden()" onchange="kiesVuur()">
+        <small>Haalt de Pi het niet soepel, zet dit lager.</small>
+
+        <label class="rij" style="margin-top:12px;">
+            <input type="checkbox" id="fps_meter" onchange="kiesVuur()"> fps-meter tonen op de schermen
+        </label>
+
+        <button class="btn-oranje" style="width:100%; margin-top:14px;" onclick="herlaad()">♻️ Schermen herlaje</button>
+        <p id="status"></p>
+    </div>
 
     <div class="vak" style="background: #e9ecef;">
         <h2>🛠️ Systeem</h2>
+        <p style="text-align:center; margin:0;"><small id="versie">…</small><br><small id="ip"></small></p>
         <button class="btn-oranje" onclick="doeUpdate()" style="width:100%">🔄 Code opfrisse</button>
         <div style="display: flex; gap: 10px; margin-top: 10px;">
             <button class="btn-rood" onclick="doeReboot()" style="flex: 1;">🔌 Opnuuj starte</button>
@@ -137,93 +101,89 @@
     </div>
 
     <script>
-        let haltes = [];
+        const $ = (id) => document.getElementById(id);
+        let cfg = {};
+
+        function voorbeeldUrl(v) {
+            return v === 'uit' ? 'about:blank' : '/static/vuur/vlam.html?v=' + v + '&max=20&h=' + cfg.helderheid;
+        }
+
+        function toonWaarden() {
+            $('helderheidTxt').innerText = $('helderheid').value + '%';
+            $('fpsTxt').innerText = $('max_fps').value;
+        }
+
+        function vulFormulier() {
+            $('links').value = cfg.links;
+            $('rechts').value = cfg.rechts;
+            $('indeling').value = cfg.indeling;
+            $('gedraaid').checked = !!cfg.gedraaid;
+            $('helderheid').value = cfg.helderheid;
+            $('max_fps').value = cfg.max_fps;
+            $('fps_meter').checked = !!cfg.fps_meter;
+            toonWaarden();
+            if ($('voorLinks').dataset.v !== cfg.links) { $('voorLinks').src = voorbeeldUrl(cfg.links); $('voorLinks').dataset.v = cfg.links; }
+            if ($('voorRechts').dataset.v !== cfg.rechts) { $('voorRechts').src = voorbeeldUrl(cfg.rechts); $('voorRechts').dataset.v = cfg.rechts; }
+        }
+
+        async function stuur(data) {
+            const r = await fetch('/api/config', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            });
+            cfg = await r.json();
+            vulFormulier();
+            $('status').innerText = "Klaor. 't sjirm pakt 't binne enkele sekonde op.";
+        }
+
+        function kiesVuur() {
+            stuur({
+                links: $('links').value,
+                rechts: $('rechts').value,
+                indeling: $('indeling').value,
+                gedraaid: $('gedraaid').checked,
+                helderheid: +$('helderheid').value,
+                max_fps: +$('max_fps').value,
+                fps_meter: $('fps_meter').checked
+            });
+        }
+
+        function gelijk() { $('rechts').value = $('links').value; kiesVuur(); }
+        function herlaad() { stuur({ herlaad: true }); }
+
+        async function laadConfig() {
+            const r = await fetch('/api/config'); cfg = await r.json(); vulFormulier();
+        }
 
         async function zetBierAan() {
-            const naam = document.getElementById('bierNaam').value;
-            if (!naam) { alert("Vul eers eine naam in!"); return; }
-
-            await fetch('/api/set_bier', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ actief: true, naam: naam })
-            });
+            const naam = $('bierNaam').value.trim();
+            await fetch('/api/set_bier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actief: true, naam }) });
             alert("🚨 Alarm steit aon! 't sjirm knippert noe.");
         }
-
         async function zetBierUit() {
-            await fetch('/api/set_bier', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ actief: false })
-            });
-            alert("✅ Alles weer normaal.");
+            await fetch('/api/set_bier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actief: false, naam: "" }) });
         }
 
-        async function laadHaltes() {
-            const r = await fetch('/api/haltes'); haltes = await r.json(); tekenLijst();
+        async function laadSysteem() {
+            try {
+                const v = await (await fetch('/api/versie')).json(); $('versie').innerText = 'Versie: ' + v.versie;
+                const i = await (await fetch('/api/ip')).json(); $('ip').innerText = i.ip + ' (' + i.naam + ')';
+            } catch (e) { }
         }
-
-        function tekenLijst() {
-            const l = document.getElementById('lijst'); l.innerHTML = '';
-            haltes.forEach((h, i) => {
-                l.innerHTML += `<li>${h} <div><button class="btn-blauw" onclick="bewerk(${i})">✏️</button> <button class="btn-rood" onclick="verwijder(${i})">X</button></div></li>`;
-            });
-        }
-
-        async function opslaan() {
-            await fetch('/api/haltes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(haltes) });
-            tekenLijst();
-        }
-        async function laadConfig() {
-          try{
-            const r = await fetch('/api/config');
-            const cfg = await r.json();
-            const sec = Math.round((cfg.rotate_ms || 5500) / 1000);
-            document.getElementById('rotateSeconds').value = sec;
-          }catch(e){}
-        }
-
-        async function opslaonSjnelheid() {
-          const el = document.getElementById('rotateSeconds');
-          const status = document.getElementById('sjnelheid-status');
-          const sec = Number(el.value);
-
-          if (!Number.isFinite(sec) || sec < 1 || sec > 60) {
-            alert("Zèt 't tusse 1 en 60 sekonde.");
-            return;
-          }
-
-          status.innerText = "Bezig mit opslaon...";
-          await fetch('/api/config', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ rotate_ms: Math.round(sec * 1000) })
-          });
-          status.innerText = "Klaor. 't sjirm pakt 't binne enkele sekonde op.";
-        }
-
-        laadConfig();
-
-
-        function voegToe() {
-            const v = document.getElementById('nieuweHalte');
-            if (v.value) { haltes.push(v.value); v.value = ''; opslaan(); }
-        }
-
-        function verwijder(i) { if (confirm("Wegsmeite?")) { haltes.splice(i, 1); opslaan(); } }
-        function bewerk(i) { const n = prompt("Nuije naam:", haltes[i]); if (n) { haltes[i] = n; opslaan(); } }
 
         async function doeUpdate() {
-            document.getElementById('status-tekst').innerText = "Bezig...";
-            await fetch('/api/update', { method: 'POST' });
-            alert("Klaor!");
-            document.getElementById('status-tekst').innerText = "";
+            $('status-tekst').innerText = "Bezig...";
+            try {
+                const r = await fetch('/api/update', { method: 'POST' });
+                const d = await r.json();
+                $('status-tekst').innerText = (d.status === 'success' ? "Klaor: " : "Fout: ") + (d.message || '').trim();
+            } catch (e) { $('status-tekst').innerText = "Gein verbinding."; }
+            laadSysteem();
         }
         function doeReboot() { if (confirm("Opnuuj starte?")) fetch('/api/reboot', { method: 'POST' }); }
         function doeShutdown() { if (confirm("Ech oetsjakele?")) fetch('/api/shutdown', { method: 'POST' }); }
 
-        laadHaltes();
+        laadConfig();
+        laadSysteem();
     </script>
 </body>
 </html>
