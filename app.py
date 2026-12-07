@@ -175,5 +175,78 @@ def api_ip():
     return jsonify({"ip": get_ip(), "naam": socket.gethostname()})
 
 
+# --- VPN (Tailscale), zodat Bas op afstand kan meekijken ---
+# Alleen vaste opdrachten, er gaat geen invoer van de gebruiker in een commando.
+import shutil
+import time
+
+VPN_NAAM = 'carnavalswagen-pi'
+VPN_LOG = '/tmp/vpn.log'
+vpn_taak = {"naam": "", "proc": None}
+
+
+def vpn_start(naam, cmd):
+    if vpn_taak["proc"] is not None and vpn_taak["proc"].poll() is None:
+        return False
+    log = open(VPN_LOG, 'w')
+    vpn_taak["naam"] = naam
+    vpn_taak["proc"] = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, text=True)
+    return True
+
+
+def vpn_log():
+    try:
+        with open(VPN_LOG, 'r') as f:
+            return f.read()[-600:]
+    except Exception:
+        return ""
+
+
+@app.route('/api/vpn/status')
+def vpn_status():
+    uit = {"geinstalleerd": shutil.which('tailscale') is not None, "toestand": "", "url": "",
+           "ip": "", "bezig": "", "log": vpn_log()}
+    p = vpn_taak["proc"]
+    if p is not None and p.poll() is None:
+        uit["bezig"] = vpn_taak["naam"]
+    if not uit["geinstalleerd"]:
+        return jsonify(uit)
+    try:
+        raw = subprocess.check_output(['sudo', 'tailscale', 'status', '--json'], text=True,
+                                      stderr=subprocess.DEVNULL, timeout=8)
+        d = json.loads(raw)
+        uit["toestand"] = d.get("BackendState", "")
+        uit["url"] = d.get("AuthURL", "") or ""
+        ips = (d.get("Self") or {}).get("TailscaleIPs") or []
+        uit["ip"] = ips[0] if ips else ""
+    except Exception as e:
+        uit["toestand"] = "onbekend"
+        uit["log"] = (uit["log"] + " " + str(e))[-600:]
+    return jsonify(uit)
+
+
+@app.route('/api/vpn/installeer', methods=['POST'])
+def vpn_installeer():
+    ok = vpn_start('installeren', ['bash', '-c', 'curl -fsSL https://tailscale.com/install.sh | sudo sh'])
+    return jsonify({"status": "success" if ok else "bezig"})
+
+
+@app.route('/api/vpn/aan', methods=['POST'])
+def vpn_aan():
+    ok = vpn_start('aanmelden', ['sudo', 'tailscale', 'up', '--ssh', '--accept-dns=false',
+                                 '--hostname=' + VPN_NAAM])
+    time.sleep(2)
+    return jsonify({"status": "success" if ok else "bezig"})
+
+
+@app.route('/api/vpn/uit', methods=['POST'])
+def vpn_uit():
+    try:
+        subprocess.check_output(['sudo', 'tailscale', 'down'], text=True, stderr=subprocess.STDOUT, timeout=20)
+        return jsonify({"status": "success"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)

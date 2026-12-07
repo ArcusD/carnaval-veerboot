@@ -89,6 +89,13 @@
         <p id="status"></p>
     </div>
 
+    <div class="vak">
+        <h2>🌐 VPN (meekijke op aafstand)</h2>
+        <p id="vpnStatus" style="text-align:center; font-weight:bold;">…</p>
+        <div id="vpnKnoppen"></div>
+        <p id="vpnUitleg" style="text-align:center;"><small></small></p>
+    </div>
+
     <div class="vak" style="background: #e9ecef;">
         <h2>🛠️ Systeem</h2>
         <p style="text-align:center; margin:0;"><small id="versie">…</small><br><small id="ip"></small></p>
@@ -181,6 +188,22 @@
         }
         function doeReboot() { if (confirm("Opnuuj starte?")) fetch('/api/reboot', { method: 'POST' }); }
         function doeShutdown() { if (confirm("Ech oetsjakele?")) fetch('/api/shutdown', { method: 'POST' }); }
+
+
+        async function vpnPost(pad) { try { await fetch('/api/vpn/' + pad, { method: 'POST' }); } catch (e) { } vpnLaad(); }
+        async function vpnLaad() {
+            let d;
+            try { d = await (await fetch('/api/vpn/status', { cache: 'no-store' })).json(); } catch (e) { return; }
+            const k = $('vpnKnoppen'), st = $('vpnStatus'), u = $('vpnUitleg').firstChild;
+            const knop = (tekst, kl, f) => '<button class="' + kl + '" style="width:100%" onclick="' + f + '">' + tekst + '</button>';
+            u.innerText = '';
+            if (d.bezig === 'installeren') { st.innerText = '⏳ Aan het installere...'; k.innerHTML = ''; u.innerText = d.log; }
+            else if (!d.geinstalleerd) { st.innerText = 'Nog niet geïnstalleerd'; k.innerHTML = knop('⬇️ Installere', 'btn-oranje', "vpnPost('installeer')"); u.innerText = d.log; }
+            else if (d.toestand === 'Running') { st.innerText = '✅ Verbónje (' + d.ip + ')'; k.innerHTML = knop('Oetsjakele', 'btn-zwart', "vpnPost('uit')"); }
+            else if (d.url) { st.innerText = '👉 Maak de aanmelding klaor'; k.innerHTML = '<a href="' + d.url + '" target="_blank"><button class="btn-groen" style="width:100%">🔑 Open inloglink</button></a>'; u.innerText = 'Open de link op diene tillefoon en keur de Pi goed.'; }
+            else { st.innerText = 'Nog neet aangemeld'; k.innerHTML = knop('🔌 Aanmelde', 'btn-groen', "vpnPost('aan')"); u.innerText = d.log; }
+        }
+        vpnLaad(); setInterval(vpnLaad, 3000);
 
         laadConfig();
         laadSysteem();
